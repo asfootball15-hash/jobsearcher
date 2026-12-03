@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#131313">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<title>JobSearcher</title>
+</head>
+<body>
+
+<!-- ЭКРАН ЗАГРУЗКИ / НЕТ ДАННЫХ -->
+<section class="screen" id="scr-load">
+  <div class="bar"><h1>JobSearcher</h1></div>
+  <div class="empty" id="load-body">
+    <h2>Загружаем базу</h2>
+    <p class="small">Данные остаются на телефоне</p>
+  </div>
+  <div class="foot">
+    <button class="btn btn-secondary btn-wide" id="btn-load-prof" hidden>Настройки подключения</button>
+    <button class="btn btn-secondary btn-wide" id="btn-import">Загрузить файл базы</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+
+<!-- ЭКРАН СВАЙПОВ -->
+<section class="screen" id="scr-swipe" hidden>
+  <div class="bar">
+    <h1>Отбор</h1>
+    <button class="flt-toggle" id="flt-swipe-btn">Фильтр</button>
+    <span class="sub" id="left-count"></span>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="flt-panel" id="flt-panel-swipe" hidden></div>
+  <div class="deck" id="deck"></div>
+  <div class="verdict">
+    <button class="no" id="btn-no">Пропустить</button>
+    <button id="btn-undo" hidden>Назад</button>
+    <button id="btn-yes">Оставить</button>
+  </div>
+  <div class="foot">
+    <button class="btn btn-ghost btn-small" id="go-liked">Мои отборы</button>
+    <button class="btn btn-ghost btn-small" id="go-menu" style="margin-left:auto;font-size:18px" aria-label="Настройки" title="Настройки">⚙</button>
+  </div>
+</section>
+
+<!-- ЭКРАН «МОИ ОТБОРЫ» -->
+<section class="screen" id="scr-liked" hidden>
+  <div class="bar">
+    <h1>Мои отборы</h1>
+    <button class="flt-toggle" id="flt-liked-btn">Фильтр</button>
+    <span class="sub" id="liked-count"></span>
+  </div>
+  <div class="tabs" id="liked-tabs" role="tablist"></div>
+  <div class="flt-panel" id="flt-panel-liked" hidden></div>
+  <div class="summary" id="liked-summary"></div>
+  <div class="list" id="liked-list"></div>
+  <div class="foot">
+    <button class="btn btn-secondary btn-small" id="back-swipe">К отбору</button>
+    <button class="btn btn-ghost btn-small" id="copy-all" style="margin-left:auto">Копировать все письма</button>
+  </div>
+</section>
+
+<!-- ЭКРАН «ЕЩЁ» -->
+<section class="screen" id="scr-menu" hidden>
+  <div class="bar"><h1>Ещё</h1></div>
+  <div class="list">
+    <div class="stats" id="menu-stats"></div>
+    <div style="padding:12px 0;display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary" id="btn-refresh">Искать новые вакансии</button>
+      <button class="btn btn-secondary" id="btn-refresh-tg">Искать только в телеграме</button>
+      <button class="btn btn-secondary" id="btn-fav">Избранное</button>
+      <button class="btn btn-secondary" id="btn-arch">Архив</button>
+      <button class="btn btn-secondary" id="btn-anl">Аналитика</button>
+      <div class="small" id="refresh-note" style="font-size:12px;color:var(--app-faint);padding:0 2px"></div>
+      <button class="btn btn-ghost btn-small" id="btn-stop" hidden>Остановить сбор</button>
+      <button class="btn btn-secondary" id="btn-prof">Мой профиль</button>
+      <button class="btn btn-secondary" id="btn-reimport">Обновить базу из файла</button>
+      <button class="btn btn-secondary" id="btn-export">Экспорт базы в файл</button>
+      <button class="btn btn-secondary" id="btn-reset-swipes">Сбросить все решения</button>
+      <button class="btn btn-ghost" id="back-swipe2">Назад</button>
+    </div>
+    <p class="small" style="font-size:12px;line-height:18px;color:var(--app-faint);padding-bottom:16px">
+      Приложение работает без интернета. Вакансии, твои решения и тексты писем лежат только в памяти
+      этого браузера. Если почистишь данные сайта — база пропадёт,
+      поэтому делай «Экспорт базы в файл».
+    </p>
+  </div>
+</section>
+
+<!-- ЭКРАН «АНАЛИТИКА» -->
+<section class="screen" id="scr-anl" hidden>
+  <div class="bar"><h1>Аналитика</h1><span class="sub" id="anl-sub"></span></div>
+  <div class="tabs" id="anl-tabs" role="tablist"></div>
+  <div class="list" id="anl-body"></div>
+  <div class="foot">
+    <button class="btn btn-secondary btn-small" id="back-anl">Назад</button>
+  </div>
+</section>
+
+<!-- ЭКРАН «АРХИВ» -->
+<section class="screen" id="scr-arch" hidden>
+  <div class="bar"><h1>Архив</h1><span class="sub" id="arch-count"></span></div>
+  <div class="tabs" id="arch-tabs" role="tablist"></div>
+  <div class="list" id="arch-list"></div>
+  <div class="foot">
+    <button class="btn btn-secondary btn-small" id="back-arch">Назад</button>
+  </div>
+</section>
+
+<!-- ЭКРАН «ПРОФИЛЬ» -->
+<section class="screen" id="scr-prof" hidden>
+  <div class="bar"><h1>Мой профиль</h1></div>
+  <div class="list">
+    <div class="stats" style="padding-bottom:8px">
+      Профиль хранится в этом телефоне и работает без компьютера;
+      при сохранении уходит копия на компьютер (если он включён).
+      Нейросети (DeepSeek) уходят только «Опыт работы», «Доп информация» с карточки
+      и текст вакансии. Имя, почта и тг в нейросеть не попадают — они просто
+      подклеиваются в конец готового письма.
+    </div>
+    <div class="form">
+      <label>Имя — подпись в письме
+        <input id="pf-name" maxlength="80" placeholder="Иван">
+      </label>
+      <label>Почта — подпись в письме
+        <input id="pf-email" maxlength="120" placeholder="ivan@mail.ru">
+      </label>
+      <label>Телеграм — подпись в письме
+        <input id="pf-tg" maxlength="60" placeholder="@ivan">
+      </label>
+      <label>Адрес компьютера — откуда брать вакансии и запускать поиск
+        <input id="pf-pc" inputmode="url" autocapitalize="off" spellcheck="false"
+               placeholder="http://192.168.0.111:8765">
+        <span class="muted" style="font-size:11px;color:var(--app-faint)">
+          Домашний адрес или https-адрес туннеля — работает из любой сети.
+        </span>
+      </label>
+      <label>Токен доступа к компьютеру
+        <input id="pf-pctoken" type="password" maxlength="80" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="пароль из файла access.token">
+        <span class="muted" style="font-size:11px;color:var(--app-faint)">
+          Без него компьютер не отдаёт базу и не запускает поиск.
+        </span>
+      </label>
+      <label>Опыт работы
+        <textarea id="pf-exp" rows="10" style="min-height:140px" placeholder="Чем занят, компании, результаты, цифры, навыки — всё, что должно попасть в основу писем"></textarea>
+      </label>
+      <label>Пример сопроводительного — для сохранения общей стилистики
+        <textarea id="pf-sample" rows="6" placeholder="Вставьте письмо, которое вам нравится: нейросеть будет писать в той же манере"></textarea>
+      </label>
+      <label>Ключ API нейросети (DeepSeek) — для писем прямо с телефона
+        <input id="pf-key" type="password" maxlength="200" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <span class="muted" style="font-size:11px;color:var(--app-faint)">
+          Заполнен — письма пишет нейросеть с телефона, компьютер не нужен.
+          Ключ хранится только в этом телефоне, на компьютер не пересылается.
+          Скопируйте его с platform.deepseek.com.
+        </span>
+      </label>
+      <label class="chk">
+        <input type="checkbox" id="pf-consent">
+        <span>Разрешить отправку текста вакансии и профиля в DeepSeek для писем<br>
+        <span class="muted" style="font-size:11px;color:var(--app-faint)">Выключено — письма собирает локальный шаблон</span></span>
+      </label>
+      <div class="tg-box">
+        <div class="tg-title">Телеграм-каналы радара <span id="tg-count" class="tg-count"></span></div>
+        <div class="small" style="font-size:11px;color:var(--app-faint);margin:2px 0 8px">
+          Добавляйте публичные каналы (без @). Канал должен открываться в браузере
+          по ссылке t.me/&lt;имя&gt; с постами — приватные (t.me/+…) парсер не видит.
+          Нужен включённый компьютер.
+        </div>
+        <div id="tg-list"></div>
+        <div class="tg-add">
+          <input id="tg-new" placeholder="имя канала, например normrabota" autocapitalize="off" spellcheck="false">
+          <button class="btn btn-primary btn-small" id="btn-tg-add">Добавить</button>
+        </div>
+      </div>
+    </div>
+    <div style="padding:12px 0 24px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary btn-wide" id="btn-prof-save">Сохранить</button>
+      <button class="btn btn-ghost" id="back-prof">Назад</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<!-- ЭКРАН «ИЗБРАННОЕ» -->
+<section class="screen" id="scr-fav" hidden>
+  <div class="bar"><h1>Избранное</h1><span class="sub" id="fav-count"></span></div>
+  <div class="list" id="fav-list"></div>
+  <div class="foot">
+    <button class="btn btn-secondary btn-small" id="back-fav">Назад</button>
+  </div>
+</section>
+
+<!-- РЕДАКТОР ПИСЬМА -->
+<div id="edit-overlay" hidden>
+  <div id="edit-box">
+    <div class="edit-bar">
+      <span id="edit-title">Письмо</span>
+      <button id="edit-close" aria-label="Закрыть">×</button>
+    </div>
+    <textarea id="edit-text" spellcheck="false"></textarea>
+    <div class="edit-note">Изменения сохраняются сами</div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
